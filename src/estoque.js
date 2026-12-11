@@ -124,7 +124,8 @@ export async function baixarEstoque(buscador = fetch, agora = new Date()) {
     if (criada) await sheets.escrever(sheets.intervaloDaAba(e.registro, 'A1:M1'), [CAB_REGISTRO]);
     const feitos = new Set((await sheets.ler(sheets.intervaloDaAba(e.registro, 'C2:C'))).map((l) => t(l[0])).filter(Boolean));
 
-    const desdeDia = somarDias(diaSP(agora), -2);
+    // Mesma janela da cópia das vendas: a consulta à Tenfront sai do cache (10 consultas/min por chave).
+    const desdeDia = somarDias(diaSP(agora), -config.sync.dias);
     const brutas = await vendasBrutas(desdeDia, buscador);
     const itens = brutas.filter((v) => situacao(v) === 'concluída' && (!e.desde || new Date(t(v.created_at) || t(v.data_venda)).getTime() >= new Date(e.desde).getTime()))
       .flatMap(itensDaVenda).filter((i) => !feitos.has(i.item_id));

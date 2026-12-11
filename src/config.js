@@ -30,7 +30,7 @@ export const config = {
   },
   google: contaServico(),
   sync: {
-    minutos: Number(env.SYNC_MINUTOS || 10), // 0 = sem rotina automática (só pelo MCP)
+    minutos: Number(env.SYNC_MINUTOS || 2), // 0 = sem rotina automática (só pelo MCP)
     dias: Number(env.SYNC_DIAS || 3),        // janela que a rotina relê (pega cancelamentos e vendas concluídas depois)
   },
   mcp: { chaves: chavesMcp() },
