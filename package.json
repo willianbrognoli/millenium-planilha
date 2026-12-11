@@ -1,0 +1,12 @@
+{
+  "name": "tenfront-planilhas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vendas da Tenfront (Millenium) escritas no Google Planilhas, com conector MCP para IA",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test testes/*.test.js"
+  }
+}
