@@ -18,7 +18,7 @@ const comoTexto = (s) => (s ? `'${s}` : '');
 
 export function linhaDaVenda(v, agora = new Date()) {
   return [
-    comoTexto(v.id), comoTexto(v.codigo), v.data, nomeProprio(v.cliente), telefoneBR(v.telefone), nomeProprio(v.vendedor), nomeProprio(v.atendente),
+    comoTexto(v.id), comoTexto(v.codigo), v.data, nomeProprio(v.cliente), comoTexto(telefoneBR(v.telefone)), nomeProprio(v.vendedor), nomeProprio(v.atendente),
     v.produtos, v.tem_aparelho ? 'sim' : 'não', v.valor ?? '', v.situacao, dataHoraSP(agora),
   ];
 }

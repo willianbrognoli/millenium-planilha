@@ -79,10 +79,18 @@ export async function escreverVarios(dados) {
   return { celulas: j.totalUpdatedCells ?? 0 };
 }
 
+// Escreve as linhas logo abaixo da última linha preenchida do intervalo ("'Aba'!A1:L"), sempre a partir da 1ª
+// coluna dele. Não usa o :append do Google: com coluna escondida ou filtro ele chegou a gravar uma coluna para a direita.
 export async function adicionar(intervalo, linhas) {
   if (!linhas.length) return { intervalo: null, linhas: 0 };
-  const j = await chamar(`/values/${enc(intervalo)}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`, { method: 'POST', body: { values: linhas } });
-  return { intervalo: j.updates?.updatedRange, linhas: j.updates?.updatedRows ?? 0 };
+  const m = /^(.*)!([A-Z]+)\d*:([A-Z]+)\d*$/.exec(intervalo);
+  if (!m) throw new Error(`intervalo inválido para adicionar: ${intervalo}`);
+  const [, aba, c0, c1] = m;
+  const atuais = await ler(`${aba}!${c0}1:${c1}`, { cru: true });
+  const inicio = atuais.length + 1;
+  const destino = `${aba}!${c0}${inicio}:${c1}${inicio + linhas.length - 1}`;
+  const j = await chamar(`/values/${enc(destino)}?valueInputOption=USER_ENTERED`, { method: 'PUT', body: { range: destino, values: linhas } });
+  return { intervalo: j.updatedRange, linhas: j.updatedRows ?? 0 };
 }
 
 export async function formatar(requests) {
