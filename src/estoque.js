@@ -7,6 +7,7 @@
 // quem vendeu, ou a única livre. Se ainda sobrar dúvida, não apaga: anota "CONFERIR" na aba de registro.
 // Toda baixa fica na aba ESTOQUE_REGISTRO com o que estava na linha (para desfazer à mão). A mesma aba é a memória do
 // app: item de venda que já está lá não é tratado de novo.
+import { nomeProprio } from './formato.js';
 import { config } from './config.js';
 import { dataHoraSP, diaSP, somarDias } from './datas.js';
 import * as sheets from './sheets.js';
@@ -140,7 +141,7 @@ export async function baixarEstoque(buscador = fetch, agora = new Date()) {
     const res = { em: dataHoraSP(agora), itens: itens.length, baixas: 0, conferir: 0, fora: 0, modo: e.modo };
     for (const it of itens) {
       const d = decidir(it, blocos, usadas);
-      const base = [dataHoraSP(agora), it.codigo ? `'${it.codigo}` : '', it.item_id, it.vendedor, it.titulo, it.imei ? `'${it.imei}` : '', it.bateria ?? ''];
+      const base = [dataHoraSP(agora), it.codigo ? `'${it.codigo}` : '', it.item_id, nomeProprio(it.vendedor), it.titulo, it.imei ? `'${it.imei}` : '', it.bateria ?? ''];
       if (d.tipo === 'fora') { res.fora++; registro.push([...base, `Fora: ${d.motivo}`]); continue; }
       if (d.tipo === 'conferir') {
         res.conferir++;
