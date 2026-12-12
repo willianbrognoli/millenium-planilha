@@ -8,7 +8,7 @@ import { dataHoraSP } from './datas.js';
 import * as sheets from './sheets.js';
 import { estoqueBruto } from './tenfront.js';
 
-export const COLUNAS = ['IMEI', 'Modelo', 'GB', 'Cor', 'Bateria %', 'Condição', 'Local', 'Preço de venda', 'Custo', 'Entrada', 'Dias em estoque',
+export const COLUNAS = ['IMEI', 'Modelo', 'GB', 'Cor', 'Bateria %', 'Condição', 'Local', 'Custo', 'Preço de venda', 'Entrada', 'Dias em estoque',
   'De quem veio', 'Observação Tenfront', 'Reserva (loja)', 'Observação (loja)', 'Atualizado em'];
 const ULTIMA = String.fromCharCode(64 + COLUNAS.length); // P
 const DA_LOJA = ['Reserva (loja)', 'Observação (loja)'].map((c) => COLUNAS.indexOf(c));
@@ -51,7 +51,7 @@ export function aparelhosDoEstoque(brutos) {
 
 export function linhaDoAparelho(a, daLoja = ['', ''], agora = new Date()) {
   const dias = a.entrada ? Math.max(0, Math.floor((agora - a.entrada) / 86_400_000)) : '';
-  return [comoTexto(a.imei), a.modelo, a.gb, a.cor, a.bateria, a.condicao, a.local, a.preco, a.custo, a.entrada ? dataHoraSP(a.entrada) : '', dias,
+  return [comoTexto(a.imei), a.modelo, a.gb, a.cor, a.bateria, a.condicao, a.local, a.custo, a.preco, a.entrada ? dataHoraSP(a.entrada) : '', dias,
     nomeProprio(a.origem), a.obs, daLoja[0] ?? '', daLoja[1] ?? '', dataHoraSP(agora)];
 }
 
