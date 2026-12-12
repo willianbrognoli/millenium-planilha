@@ -1,6 +1,7 @@
 // Escreve as vendas da Tenfront na aba PLANILHA_ABA: uma linha por venda, chave = coluna A (ID Tenfront).
 // Venda nova = linha nova no fim; venda que já está lá e mudou (cancelada, valor corrigido) = linha reescrita.
 // Linhas que alguém escreveu à mão (sem ID) e colunas depois da última não são tocadas.
+import { nomeProprio, telefoneBR } from './formato.js';
 import { config } from './config.js';
 import { dataHoraSP, diaSP, somarDias } from './datas.js';
 import * as sheets from './sheets.js';
@@ -17,7 +18,7 @@ const comoTexto = (s) => (s ? `'${s}` : '');
 
 export function linhaDaVenda(v, agora = new Date()) {
   return [
-    comoTexto(v.id), comoTexto(v.codigo), v.data, v.cliente, comoTexto(v.telefone), v.vendedor, v.atendente,
+    comoTexto(v.id), comoTexto(v.codigo), v.data, nomeProprio(v.cliente), telefoneBR(v.telefone), nomeProprio(v.vendedor), nomeProprio(v.atendente),
     v.produtos, v.tem_aparelho ? 'sim' : 'não', v.valor ?? '', v.situacao, dataHoraSP(agora),
   ];
 }

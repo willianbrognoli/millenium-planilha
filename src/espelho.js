@@ -2,6 +2,7 @@
 // /v2/estoque-identificado, quantidade > 0), em ordem de modelo, GB, condição e cor. A aba é reescrita inteira a cada
 // rodada (a Tenfront recomenda estoque no máximo a cada 30 min). As colunas da loja (Reserva e Observação da loja)
 // ficam guardadas pelo IMEI: quem preenche não perde quando a aba atualiza; aparelho que saiu leva junto a anotação.
+import { nomeProprio } from './formato.js';
 import { config } from './config.js';
 import { dataHoraSP } from './datas.js';
 import * as sheets from './sheets.js';
@@ -51,7 +52,7 @@ export function aparelhosDoEstoque(brutos) {
 export function linhaDoAparelho(a, daLoja = ['', ''], agora = new Date()) {
   const dias = a.entrada ? Math.max(0, Math.floor((agora - a.entrada) / 86_400_000)) : '';
   return [comoTexto(a.imei), a.modelo, a.gb, a.cor, a.bateria, a.condicao, a.local, a.preco, a.custo, a.entrada ? dataHoraSP(a.entrada) : '', dias,
-    a.origem, a.obs, daLoja[0] ?? '', daLoja[1] ?? '', dataHoraSP(agora)];
+    nomeProprio(a.origem), a.obs, daLoja[0] ?? '', daLoja[1] ?? '', dataHoraSP(agora)];
 }
 
 export const estadoEspelho = { rodando: false, ultima: null, erro: null, proxima: null };
