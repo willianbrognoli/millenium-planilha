@@ -67,6 +67,11 @@ export async function sincronizar({ desde, ate } = {}, buscador = fetch) {
     }
     await sheets.escreverVarios(reescritas);
     await sheets.adicionar(sheets.intervaloDaAba(aba, `A1:${ULTIMA}`), novas);
+    // Venda nova entra no fim; reordena pela data da venda, mais recente primeiro (como a gestão lê).
+    if (novas.length) {
+      const total = atuais.length + novas.length;
+      await sheets.formatar([{ sortRange: { range: { sheetId, startRowIndex: 1, endRowIndex: total, startColumnIndex: 0, endColumnIndex: COLUNAS.length }, sortSpecs: [{ dimensionIndex: COLUNAS.indexOf('Data da venda'), sortOrder: 'DESCENDING' }] } }]);
+    }
 
     const rel = {
       desde, ate: ate ?? diaSP(inicio), lidas_na_tenfront: vendas.length, sem_data, novas: novas.length,
