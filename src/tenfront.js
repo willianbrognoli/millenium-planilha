@@ -71,6 +71,29 @@ export async function vendasBrutas(desde, buscador = fetch) {
   throw new ErroTenfront(`mais de ${MAX_PAGINAS * POR_PAGINA} vendas no período: diminua o período`);
 }
 
+// Estoque identificado (uma unidade por IMEI) da Tenfront, todas as páginas pelo cursor.
+export async function estoqueBruto(buscador = fetch) {
+  const todos = [];
+  const vistos = new Set();
+  let cursor = '';
+  for (let pagina = 1; pagina <= MAX_PAGINAS; pagina++) {
+    const q = new URLSearchParams({ limit: String(POR_PAGINA) });
+    if (cursor) q.set('cursor', cursor);
+    const r = await chamar(`/estoque-identificado?${q}`, buscador);
+    if (!Array.isArray(r?.data)) throw new ErroTenfront('a Tenfront respondeu sem a lista do estoque (a API mudou?)');
+    let novos = 0;
+    for (const x of r.data) {
+      const id = String(x?.id ?? '');
+      if (!id || vistos.has(id)) continue;
+      vistos.add(id); todos.push(x); novos++;
+    }
+    if (r.page_info?.has_next !== true) return todos;
+    cursor = texto(r.page_info?.cursor);
+    if (!novos || !cursor) throw new ErroTenfront('a Tenfront repetiu a mesma página do estoque: lista cortada');
+  }
+  throw new ErroTenfront(`mais de ${MAX_PAGINAS * POR_PAGINA} itens no estoque`);
+}
+
 const texto = (v) => (typeof v === 'string' || typeof v === 'number' ? String(v).replace(/\s+/g, ' ').trim() : '');
 const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
 const pessoa = (x) => (typeof x === 'object' && x ? texto(x.nome ?? x.name) : texto(x));

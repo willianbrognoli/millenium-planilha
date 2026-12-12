@@ -41,6 +41,11 @@ export const config = {
     registro: env.ESTOQUE_REGISTRO || 'Baixas do estoque',
     desde: env.ESTOQUE_DESDE || '', // só vendas criadas a partir daqui (ISO); vazio = as dos últimos 2 dias
   },
+  // Espelho do estoque (espelho.js): aba com uma linha por aparelho, reescrita a cada N minutos (0 = desligado).
+  espelho: {
+    aba: env.ESPELHO_ABA || 'Estoque Tenfront',
+    minutos: Number(env.ESPELHO_MINUTOS ?? 30),
+  },
 };
 
 export function faltando() {

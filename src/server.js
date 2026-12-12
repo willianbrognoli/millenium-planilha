@@ -5,6 +5,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { config, faltando } from './config.js';
 import { dataHoraSP, diaSP, ehDia, somarDias } from './datas.js';
 import { baixarEstoque, estadoEstoque } from './estoque.js';
+import { espelharEstoque, estadoEspelho, iniciarEspelho } from './espelho.js';
 import * as sheets from './sheets.js';
 import { estado, sincronizar } from './sync.js';
 import { listarVendas } from './tenfront.js';
@@ -31,6 +32,7 @@ const FERRAMENTAS = [
     name: 'listar_vendas', description: `Vendas da Tenfront da ${config.loja} entre dois dias (AAAA-MM-DD, padrão: hoje).`,
     inputSchema: { type: 'object', properties: { desde: { type: 'string' }, ate: { type: 'string' } } },
   },
+  { name: 'espelhar_estoque', description: 'Reescreve agora a aba do espelho do estoque (uma linha por aparelho da Tenfront), mantendo a Reserva e a Observação da loja pelo IMEI.', inputSchema: { type: 'object', properties: {} } },
   { name: 'sincronizar_agora', description: 'Copia agora as vendas dos últimos dias para a planilha e roda a baixa do estoque.', inputSchema: { type: 'object', properties: {} } },
   {
     name: 'baixas_do_estoque', description: 'Últimas linhas da aba de registro das baixas do estoque (o que o app apagou e o que ficou para conferir).',
@@ -39,7 +41,7 @@ const FERRAMENTAS = [
 ];
 
 async function chamarFerramenta(nome, a = {}) {
-  if (nome === 'situacao') return { loja: config.loja, faltando: faltando(), vendas: estado, estoque: { modo: config.estoque.modo, aba: config.estoque.aba, ...estadoEstoque }, planilha: sheets.linkPlanilha() };
+  if (nome === 'situacao') return { loja: config.loja, faltando: faltando(), vendas: estado, estoque: { modo: config.estoque.modo, aba: config.estoque.aba, ...estadoEstoque }, espelho: { aba: config.espelho.aba, minutos: config.espelho.minutos, ...estadoEspelho }, planilha: sheets.linkPlanilha() };
   if (nome === 'listar_vendas') {
     const hoje = diaSP();
     const desde = ehDia(a.desde) ? a.desde : hoje;
@@ -47,6 +49,7 @@ async function chamarFerramenta(nome, a = {}) {
     if (desde < somarDias(hoje, -60)) throw new Error('período máximo: 60 dias');
     return listarVendas({ desde, ate });
   }
+  if (nome === 'espelhar_estoque') return espelharEstoque();
   if (nome === 'sincronizar_agora') return { vendas: await sincronizar(), estoque: await baixarEstoque() };
   if (nome === 'baixas_do_estoque') {
     const linhas = await sheets.ler(sheets.intervaloDaAba(config.estoque.registro, 'A1:M'));
@@ -105,4 +108,5 @@ if (config.sync.minutos && !faltando().filter((x) => x !== 'MCP_CHAVES').length)
     setTimeout(rodar, ms);
   };
   setTimeout(rodar, 10_000);
+  iniciarEspelho();
 }
