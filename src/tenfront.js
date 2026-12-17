@@ -72,12 +72,13 @@ export async function vendasBrutas(desde, buscador = fetch) {
 }
 
 // Estoque identificado (uma unidade por IMEI) da Tenfront, todas as páginas pelo cursor.
-export async function estoqueBruto(buscador = fetch) {
+// filtros (opcional): { situacao: 'todas', atualizado_desde: ISO } traz também o que já saiu, só do que mudou.
+export async function estoqueBruto(buscador = fetch, filtros = {}) {
   const todos = [];
   const vistos = new Set();
   let cursor = '';
   for (let pagina = 1; pagina <= MAX_PAGINAS; pagina++) {
-    const q = new URLSearchParams({ limit: String(POR_PAGINA) });
+    const q = new URLSearchParams({ ...filtros, limit: String(POR_PAGINA) });
     if (cursor) q.set('cursor', cursor);
     const r = await chamar(`/estoque-identificado?${q}`, buscador);
     if (!Array.isArray(r?.data)) throw new ErroTenfront('a Tenfront respondeu sem a lista do estoque (a API mudou?)');

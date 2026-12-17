@@ -11,7 +11,7 @@ const t = (c) => (c === undefined || c === null ? '' : String(c)).replace(/\s+/g
 const semAcento = (s) => t(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const digitos = (s) => t(s).replace(/\D/g, '');
 const nome1 = (s) => semAcento(s).split(' ')[0];
-const bat = (b) => (t(b) === '' || !Number.isFinite(Number(b)) ? null : Math.round(Number(b)));
+const bat = (b) => { const s = t(b).replace('%', '').replace(',', '.').trim(); return s === '' || !Number.isFinite(Number(s)) ? null : Math.round(Number(s)); }; // "88%" ou 88
 const FORA = /^(vendido|saiu)/i;
 
 // unidade = { id, imei, modelo, gb, cor, bateria, condicao, entrada, situacao, saiu_em, saida_tipo, vendedor }

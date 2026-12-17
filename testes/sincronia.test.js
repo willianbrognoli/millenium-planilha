@@ -47,3 +47,6 @@ test('bateria trocada, venda cancelada, já tratada e saída antiga', () => {
   assert.deepEqual(conta(planejar([L()], [v], { desde, feitos: new Set([v.id]) })), {});
   assert.deepEqual(conta(planejar([L()], [U({ saiu_em: antes })], { desde })), {});
 });
+test('bateria escrita com %', () => {
+  assert.deepEqual(conta(planejar([L({ bateria: '88%' }), L({ bateria: '91%' })], [U()], { desde })), { saidas: 1 });
+});

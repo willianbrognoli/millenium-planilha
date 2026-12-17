@@ -8,6 +8,7 @@ import { baixarEstoque, estadoEstoque } from './estoque.js';
 import { espelharEstoque, estadoEspelho, iniciarEspelho } from './espelho.js';
 import * as sheets from './sheets.js';
 import { estado, sincronizar } from './sync.js';
+import { agendarSimulacao } from './simulacao.js';
 import { listarVendas } from './tenfront.js';
 
 const json = (res, status, corpo) => { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(corpo)); };
@@ -109,4 +110,5 @@ if (config.sync.minutos && !faltando().filter((x) => x !== 'MCP_CHAVES').length)
   };
   setTimeout(rodar, 10_000);
   iniciarEspelho();
+  agendarSimulacao();
 }
